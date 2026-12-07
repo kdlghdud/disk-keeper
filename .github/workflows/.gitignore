@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+
+# 데모 실행 시 생기는 폴더 (make_sample_data.py 로 언제든 재생성)
+sample_workspace/
+sample_output/
+reports/
+
+# 개인 설정 (경로 등 개인정보 포함 가능)
+config.json
+
+# 단, 샘플 데이터 안의 캐시/임시 파일은 '정리 대상 예시'라서 저장소에 포함한다
+!sample_data/**
