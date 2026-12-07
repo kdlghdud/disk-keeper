@@ -1,2 +1,0 @@
-# macOS / Linux: `crontab -e` 에 아래 줄을 추가 (매일 09:00 실행). 경로는 본인 환경에 맞게 수정.
-0 9 * * * cd $HOME/disk-keeper && /usr/bin/python3 -m diskkeeper run -c config.json >> logs/diskkeeper.log 2>&1
