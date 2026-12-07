@@ -1,4 +1,4 @@
-# DiskKeeper 본체는 Python 3.9+ 표준 라이브러리만 사용합니다. (추가 설치 없이 바로 실행 가능)
+# DiskKeeper 본체는 Python 3.11+ 표준 라이브러리만 사용합니다. (추가 설치 없이 바로 실행 가능)
 #
 # 아래는 선택 사항입니다.
 #   - ruff   : 코드 린트 (GitHub Actions CI에서 사용)

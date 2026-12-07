@@ -1,6 +1,6 @@
 # 개발 기록: LLM 코딩 에이전트로 DiskKeeper 만들기
 
-사용 도구: **Claude Code** (LLM 코딩 에이전트), Python 3.13 (3.9~3.13 호환 확인), ruff, unittest, GitHub Actions
+사용 도구: **Claude Code** (LLM 코딩 에이전트), Python 3.13 (3.11~3.13에서 테스트), ruff, unittest, GitHub Actions
 
 ## 진행 순서
 
@@ -85,6 +85,12 @@
 ### 개선 7. 린트 경고 18건 → 0건
 - 실행 환경의 전역 ruff 설정이 매우 엄격해서 경고가 많이 나옴 → 프로젝트용 `ruff.toml`(E, F, W, B, I 규칙, 120자) 추가, 사용하지 않는 변수 수정, import 정렬
 
+### 버그 8. GitHub Actions에서 Python 3.9 작업만 실패
+- **발견**: 저장소에 올린 뒤 Actions 탭에서 `Error: The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04.`
+- **원인**: Python 3.9는 2025년 10월 지원이 끝나, 새 Ubuntu 26.04 러너용 설치 파일이 제공되지 않음. 로컬에서는 3.11~3.13만 테스트했기 때문에 미리 알 수 없었음
+- **해결**: CI 테스트 대상을 지원 중인 3.11과 3.13으로 바꾸고, 문서의 최소 버전 표기도 3.11로 맞춤
+- **교훈**: "로컬에서 됨"과 "다른 환경에서 됨"은 다르다. CI가 바로 이런 차이를 잡아 줌
+
 ## 6단계: 테스트와 CI
 
 **프롬프트**
@@ -92,7 +98,7 @@
 
 - 테스트 17개: 단위 테스트 16개 + 전체 CLI 흐름 통합 테스트 1개
 - Python 3.11, 3.12, 3.13에서 로컬 실행으로 모두 통과 확인
-- CI: ruff 린트 + 3개 OS × Python 3.9/3.12 + 샘플 데이터로 데모 실행
+- CI: ruff 린트 + 3개 OS × Python 3.11/3.13 + 샘플 데이터로 데모 실행
 
 ## LLM 활용 소감
 

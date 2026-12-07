@@ -16,7 +16,7 @@
 |---|---|
 | 문제 | 다운로드 폴더의 같은 설치 파일, `보고서 - 복사본.pdf`, 빌드 캐시, 크래시 덤프가 쌓여 디스크가 부족해짐. 백업은 손으로 하다 보니 자주 빠짐 |
 | 목표 | ① 무엇이 공간을 차지하는지 **리포트**로 보여 주고 ② 지워도 되는 파일만 **되돌릴 수 있게** 정리하고 ③ 중요한 폴더는 **매일 자동 백업** |
-| 기술 | Python 3.9 이상, **표준 라이브러리만 사용** (설치할 패키지 없음) |
+| 기술 | Python 3.11 이상, **표준 라이브러리만 사용** (설치할 패키지 없음) |
 | 개발 방식 | Claude Code에 요구사항을 프롬프트로 주고, 설계 → 구현 → 테스트 → 디버깅을 반복 |
 
 ## 2. 주요 기능
@@ -71,14 +71,14 @@ disk-keeper/
 
 ## 4. 실행 환경 설정
 
-- Python **3.9 이상** (Windows, macOS, Linux)
+- Python **3.11 이상** (Windows, macOS, Linux)
 - 본체 실행에 **추가 패키지가 필요 없습니다.** `requirements.txt`에는 린트용 `ruff`만 들어 있습니다(선택 사항).
 - Google Drive 등으로 직접 올리려면 [rclone](https://rclone.org)을 설치하고 `rclone config`로 원격 저장소를 등록하세요 (선택 사항). OneDrive나 Google Drive 데스크톱 앱의 동기화 폴더를 쓰면 rclone 없이도 됩니다.
 
 ```bash
 git clone https://github.com/kdlghdud/disk-keeper.git
 cd disk-keeper
-python --version              # 3.9 이상인지 확인
+python --version              # 3.11 이상인지 확인
 pip install -r requirements.txt   # 선택: 린트 도구
 ```
 
@@ -167,7 +167,7 @@ python -m unittest discover -s tests -v   # 17개 테스트
 ruff check .                              # 린트
 ```
 
-`.github/workflows/ci.yml`이 push할 때마다 **린트 + (Ubuntu, Windows, macOS) × (Python 3.9, 3.12) 테스트 + 데모 실행**을 자동으로 돌립니다.
+`.github/workflows/ci.yml`이 push할 때마다 **린트 + (Ubuntu, Windows, macOS) × (Python 3.11, 3.13) 테스트 + 데모 실행**을 자동으로 돌립니다.
 
 테스트가 확인하는 내용: 중복 판정(앞 64KB가 같아도 뒷부분이 다르면 중복 아님, 하드 링크 제외, 겹치는 스캔 경로), 최근 임시 파일 보존, dry-run 시 변경 없음, 격리 후 복원, 스캔 뒤 바뀐 파일 건너뛰기, 원본이 사라지면 사본 보존, ZIP 내용과 manifest, 변경 없을 때 백업 생략, 같은 초에 백업해도 덮어쓰지 않음, 보관 개수 유지, 업로드 실패 시 재시도, 전체 CLI 흐름.
 
@@ -196,6 +196,7 @@ ruff check .                              # 린트
 | 5 | 샘플 데이터의 `__pycache__`가 커밋되지 않음 | `.gitignore`의 `__pycache__/` 규칙에 걸림 | `!sample_data/**` 예외 규칙 추가 |
 | 6 | 중복 탐지 시 같은 파일을 두 번 해시 | 그룹을 만든 뒤 대표 해시를 다시 계산 | 그룹 키(해시)를 함께 반환하도록 리팩터링 |
 | 7 | `ruff` 경고 18건 | 전역 설정의 엄격한 규칙 적용, 사용하지 않는 변수 | 프로젝트용 `ruff.toml` 추가, 코드 수정 → 경고 0건 |
+| 8 | GitHub Actions에서 Python 3.9 작업 실패 | 지원이 끝난 3.9가 새 Ubuntu 26.04 러너에 설치 파일이 없음 (`version 3.9 was not found`) | 테스트 대상을 지원 중인 Python 3.11·3.13으로 변경 |
 
 미리 막아 둔 문제: 엑셀에서 한글 CSV가 깨지는 문제(`utf-8-sig`로 저장), Windows 콘솔(cp949) 출력 오류(`errors="replace"`), 1980년 이전 시각 파일 압축 오류(`strict_timestamps=False`), 메모장이 붙이는 BOM이 들어간 설정 파일(`utf-8-sig`로 읽기).
 
