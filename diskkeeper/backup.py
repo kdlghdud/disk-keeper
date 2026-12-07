@@ -65,9 +65,11 @@ def make_archive(src: Path, dest_dir: Path, name: str, excludes: list[str]) -> t
     dest_dir.mkdir(parents=True, exist_ok=True)
     stamp = timestamp()
     final = dest_dir / f"{name}_{stamp}.zip"
-    n = 1
-    while final.exists():  # 같은 초에 두 번 실행되면 이전 백업을 덮어쓰지 않도록 번호를 붙인다
-        n += 1
+    # 같은 초에 여러 번 실행되면 -2, -3 ... 번호를 붙인다. 지운 번호도 다시 쓰지 않도록
+    # 남아 있는 같은 시각 백업 중 가장 큰 번호 + 1 을 쓴다.
+    same = [k[1] for k in (_archive_key(name, p.name) for p in dest_dir.iterdir()) if k and k[0] == stamp]
+    n = max(same) + 1 if same else 1
+    if n > 1:
         final = dest_dir / f"{name}_{stamp}-{n}.zip"
     tmp = final.with_name(final.name + ".part")
     manifest, raw = [], 0
@@ -86,18 +88,25 @@ def make_archive(src: Path, dest_dir: Path, name: str, excludes: list[str]) -> t
         bad = zf.testzip()
         if bad:
             tmp.unlink(missing_ok=True)
-            raise IOError(f"압축 검증 실패: {bad}")
+            raise OSError(f"압축 검증 실패: {bad}")
     tmp.replace(final)  # 완성된 뒤에만 정식 이름으로 (중간에 끊겨도 반쪽 zip이 남지 않음)
     return final, len(manifest), raw
+
+
+def _archive_key(name: str, filename: str) -> tuple[str, int] | None:
+    """'name_YYYYmmdd_HHMMSS[-n].zip' -> ('YYYYmmdd_HHMMSS', n). 형식이 다르면 None."""
+    m = re.fullmatch(rf"{re.escape(name)}_(\d{{8}}_\d{{6}})(?:-(\d+))?\.zip", filename)
+    return (m.group(1), int(m.group(2) or 1)) if m else None
 
 
 def apply_retention(folder: Path, name: str, keep_last: int) -> list[str]:
     """name_*.zip 중 최신 keep_last 개만 남긴다."""
     if keep_last <= 0 or not folder.is_dir():
         return []
-    pat = re.compile(rf"{re.escape(name)}_\d{{8}}_\d{{6}}(-\d+)?\.zip")
-    archives = sorted((p for p in folder.iterdir() if pat.fullmatch(p.name)),
-                      key=lambda p: (p.stat().st_mtime, p.name))
+    # 수정 시각이 아니라 파일 이름(시각+번호)으로 정렬한다. Windows는 수정 시각 갱신 단위가
+    # 거칠어서 연달아 만든 파일의 수정 시각이 같을 수 있기 때문이다.
+    keyed = [(k, p) for p in folder.iterdir() if (k := _archive_key(name, p.name))]
+    archives = [p for _, p in sorted(keyed)]
     old = archives[:-keep_last] if len(archives) > keep_last else []
     for p in old:
         p.unlink()
@@ -117,7 +126,7 @@ def upload(archive: Path, target: dict, name: str, keep_last: int) -> tuple[str,
         shutil.copy2(archive, part)
         if sha256_file(part) != sha256_file(archive):
             part.unlink(missing_ok=True)
-            raise IOError("업로드 사본의 해시가 원본과 다릅니다")
+            raise OSError("업로드 사본의 해시가 원본과 다릅니다")
         part.replace(dest)
         removed = apply_retention(dest_dir, name, keep_last)
         return str(dest), removed

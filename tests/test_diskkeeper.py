@@ -38,7 +38,8 @@ def put(path: Path, data: bytes, age_days: float = 30) -> Path:
 class TmpCase(unittest.TestCase):
     def setUp(self):
         self._td = tempfile.TemporaryDirectory()
-        self.tmp = Path(self._td.name)
+        # Windows CI의 임시 폴더는 C:\Users\RUNNER~1 같은 짧은 이름일 수 있어 실제 경로로 바꿔 둔다
+        self.tmp = Path(self._td.name).resolve()
         self.ws = self.tmp / "ws"
 
     def tearDown(self):
@@ -184,8 +185,21 @@ class TestBackup(TmpCase):
         local = list((self.tmp / "bk").glob("thesis_*.zip"))
         cloud = list((self.cloud / "DiskKeeperBackup").glob("*.zip"))
         self.assertEqual((len(local), len(cloud)), (2, 2))
-        self.assertIn(last, local)
+        self.assertIn(last.name, [p.name for p in local])
         self.assertTrue((self.cloud / "DiskKeeperBackup" / last.name).exists())
+
+    def test_retention_ignores_identical_mtimes(self):
+        # Windows처럼 수정 시각 갱신 단위가 거친 환경: 연달아 만든 백업의 수정 시각이 모두 같아도
+        # 가장 오래된 것부터 지워야 한다
+        dest = self.tmp / "bk3"
+        made = []
+        for _ in range(4):
+            made.append(backup.run_backup([{"name": "t", "path": str(self.src)}], dest,
+                                          keep_last=0, force=True)[0].archive)
+            for p in dest.glob("t_*.zip"):
+                os.utime(p, (1_700_000_000, 1_700_000_000))
+        backup.apply_retention(dest, "t", keep_last=2)
+        self.assertEqual(sorted(p.name for p in dest.glob("t_*.zip")), sorted(p.name for p in made[-2:]))
 
     def test_missing_cloud_folder_reports_error_and_retries_next_time(self):
         r = backup.run_backup([{"name": "t", "path": str(self.src)}], self.tmp / "bk",

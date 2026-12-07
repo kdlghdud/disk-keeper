@@ -62,7 +62,7 @@ disk-keeper/
 ├── config.example.json      # 데모용 설정 (sample_workspace 대상)
 ├── config.windows.example.json  # 실사용 설정 예시 (Windows)
 ├── scheduling/              # Windows 작업 스케줄러 / cron 등록 스크립트
-├── tests/                   # unittest 17개 (단위 + 통합)
+├── tests/                   # unittest 18개 (단위 + 통합)
 ├── examples/sample_report/  # 실제 실행으로 만든 리포트 예시
 ├── docs/                    # 발표 자료, 개발 기록, 실행 화면 캡처
 ├── .github/workflows/ci.yml # GitHub Actions: 린트 + 3개 OS × 2개 Python 버전 테스트
@@ -124,7 +124,7 @@ python -m diskkeeper run -c config.example.json --apply
 |---|---|
 | ![scan](docs/images/01_scan.png) | ![backup](docs/images/04_backup.png) |
 
-| 정리 실행 (`clean --apply`) | 테스트 (17개 통과) |
+| 정리 실행 (`clean --apply`) | 테스트 (18개 통과) |
 |---|---|
 | ![clean](docs/images/03_clean_apply.png) | ![tests](docs/images/05_tests.png) |
 
@@ -163,13 +163,13 @@ crontab -e    # scheduling/crontab.example 내용을 추가
 ## 7. 테스트와 CI
 
 ```bash
-python -m unittest discover -s tests -v   # 17개 테스트
+python -m unittest discover -s tests -v   # 18개 테스트
 ruff check .                              # 린트
 ```
 
 `.github/workflows/ci.yml`이 push할 때마다 **린트 + (Ubuntu, Windows, macOS) × (Python 3.11, 3.13) 테스트 + 데모 실행**을 자동으로 돌립니다.
 
-테스트가 확인하는 내용: 중복 판정(앞 64KB가 같아도 뒷부분이 다르면 중복 아님, 하드 링크 제외, 겹치는 스캔 경로), 최근 임시 파일 보존, dry-run 시 변경 없음, 격리 후 복원, 스캔 뒤 바뀐 파일 건너뛰기, 원본이 사라지면 사본 보존, ZIP 내용과 manifest, 변경 없을 때 백업 생략, 같은 초에 백업해도 덮어쓰지 않음, 보관 개수 유지, 업로드 실패 시 재시도, 전체 CLI 흐름.
+테스트가 확인하는 내용: 중복 판정(앞 64KB가 같아도 뒷부분이 다르면 중복 아님, 하드 링크 제외, 겹치는 스캔 경로), 최근 임시 파일 보존, dry-run 시 변경 없음, 격리 후 복원, 스캔 뒤 바뀐 파일 건너뛰기, 원본이 사라지면 사본 보존, ZIP 내용과 manifest, 변경 없을 때 백업 생략, 같은 초에 백업해도 덮어쓰지 않음, 보관 개수 유지(수정 시각이 같아도 오래된 것부터 삭제), 업로드 실패 시 재시도, 전체 CLI 흐름.
 
 ## 8. 개발 과정: LLM(Claude Code) 활용
 
@@ -198,6 +198,8 @@ ruff check .                              # 린트
 | 7 | `ruff` 경고 18건 | 전역 설정의 엄격한 규칙 적용, 사용하지 않는 변수 | 프로젝트용 `ruff.toml` 추가, 코드 수정 → 경고 0건 |
 | 8 | GitHub Actions에서 Python 3.9 작업 실패 | 지원이 끝난 3.9가 새 Ubuntu 26.04 러너에 설치 파일이 없음 (`version 3.9 was not found`) | 테스트 대상을 지원 중인 Python 3.11·3.13으로 변경 |
 | 9 | GitHub Actions에서 Windows 테스트만 실패 | Windows의 `os.scandir()`는 파일 고유번호(inode)를 항상 0으로 돌려줘서, 겹치는 스캔 경로의 같은 파일을 두 번 셈 | 다른 경로 안에 포함된 스캔 경로는 합치고, 고유번호가 0이면 경로로 중복을 구분. 로컬에서 고유번호를 0으로 흉내 내 실패 재현 후 수정 확인 |
+| 10 | 9번을 고친 뒤에도 Windows 테스트 실패 | 오래된 백업을 고를 때 수정 시각으로 정렬했는데, Windows는 시각 갱신 단위가 거칠어 연달아 만든 백업의 시각이 같음 → 최신 백업을 지울 수 있음 | 파일 이름의 시각+번호로 정렬하고 지운 번호는 재사용하지 않음. 수정 시각을 일부러 같게 만든 테스트로 재현·검증 |
+| 11 | (Windows 대비 점검 중 발견) 임시 폴더 경로 비교 실패, 데모 데이터 생성기 한글 출력 오류 | Windows CI의 임시 폴더는 `RUNNER~1` 같은 짧은 이름이라 실제 경로와 비교가 어긋남 / Windows 콘솔(cp1252)은 한글을 출력하지 못함 | 테스트에서 경로를 실제 경로로 바꿔 비교, 생성기 출력에 `errors="replace"` 적용. 심볼릭 링크 임시 폴더와 `PYTHONIOENCODING=cp1252`로 재현·검증 |
 
 미리 막아 둔 문제: 엑셀에서 한글 CSV가 깨지는 문제(`utf-8-sig`로 저장), Windows 콘솔(cp949) 출력 오류(`errors="replace"`), 1980년 이전 시각 파일 압축 오류(`strict_timestamps=False`), 메모장이 붙이는 BOM이 들어간 설정 파일(`utf-8-sig`로 읽기).
 

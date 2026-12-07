@@ -15,6 +15,7 @@ import argparse
 import os
 import random
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -95,6 +96,11 @@ def make(out: Path, small: bool, seed: int = 42) -> None:
 
 
 if __name__ == "__main__":
+    # Windows 콘솔/CI(cp1252 등)에서 한글 출력 때문에 죽지 않도록
+    try:
+        sys.stdout.reconfigure(errors="replace")
+    except AttributeError:
+        pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="sample_workspace")
     ap.add_argument("--small", action="store_true", help="용량을 1/32로 줄인 버전")
