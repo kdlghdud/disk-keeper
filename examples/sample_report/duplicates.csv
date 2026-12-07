@@ -1,0 +1,8 @@
+﻿group,action,path,size_bytes,modified,sha256
+1,keep,~/disk-keeper/sample_workspace/Downloads/tool_installer_v2.exe,4915200,2026-05-21 18:59,083c42532bd4ef31258a8b4c16ad4ec4a0b9583bdd50704cac08b4d3b0b1c0c0
+1,remove,~/disk-keeper/sample_workspace/Downloads/tool_installer_v2 (1).exe,4915200,2026-07-10 18:59,083c42532bd4ef31258a8b4c16ad4ec4a0b9583bdd50704cac08b4d3b0b1c0c0
+2,keep,~/disk-keeper/sample_workspace/Documents/Reports/분기보고서_최종.pdf,1966080,2026-09-08 18:59,7cc10aed4ce5934cb7a64a4d8864ed3d80eba1fdfea005ee6d341a4d329311ea
+2,remove,~/disk-keeper/sample_workspace/Documents/Reports/분기보고서_최종 - 복사본.pdf,1966080,2026-10-08 18:59,7cc10aed4ce5934cb7a64a4d8864ed3d80eba1fdfea005ee6d341a4d329311ea
+2,remove,~/disk-keeper/sample_workspace/Downloads/분기보고서_최종.pdf,1966080,2026-11-07 18:59,7cc10aed4ce5934cb7a64a4d8864ed3d80eba1fdfea005ee6d341a4d329311ea
+3,keep,~/disk-keeper/sample_workspace/Pictures/IMG_0001.jpg,1310720,2025-11-02 18:59,05237f0d5ab1e9247e2cd0225259383a8a938a686b971058e5bece335ddcfa2e
+3,remove,~/disk-keeper/sample_workspace/Pictures/backup_old/IMG_0001.jpg,1310720,2025-11-22 18:59,05237f0d5ab1e9247e2cd0225259383a8a938a686b971058e5bece335ddcfa2e
