@@ -76,7 +76,7 @@ disk-keeper/
 - Google Drive 등으로 직접 올리려면 [rclone](https://rclone.org)을 설치하고 `rclone config`로 원격 저장소를 등록하세요 (선택 사항). OneDrive나 Google Drive 데스크톱 앱의 동기화 폴더를 쓰면 rclone 없이도 됩니다.
 
 ```bash
-git clone https://github.com/<YOUR_ID>/disk-keeper.git
+git clone https://github.com/kdlghdud/disk-keeper.git
 cd disk-keeper
 python --version              # 3.9 이상인지 확인
 pip install -r requirements.txt   # 선택: 린트 도구
