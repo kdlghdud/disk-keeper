@@ -1,0 +1,21 @@
+﻿rank,path,size_bytes,size,modified
+1,~/disk-keeper/sample_workspace/Projects/old_sim/em_sweep_result_2023.dat,6553600,6.2 MB,2025-01-06 18:59
+2,~/disk-keeper/sample_workspace/Downloads/ubuntu-22.04-desktop.iso,5734400,5.5 MB,2025-07-25 18:59
+3,~/disk-keeper/sample_workspace/Downloads/tool_installer_v2.exe,4915200,4.7 MB,2026-05-21 18:59
+4,~/disk-keeper/sample_workspace/Downloads/tool_installer_v2 (1).exe,4915200,4.7 MB,2026-07-10 18:59
+5,~/disk-keeper/sample_workspace/Projects/adc_logger/crash_20260301.dmp,3276800,3.1 MB,2026-10-23 18:59
+6,~/disk-keeper/sample_workspace/Downloads/dataset_part.crdownload,2457600,2.3 MB,2026-11-17 18:59
+7,~/disk-keeper/sample_workspace/Downloads/분기보고서_최종.pdf,1966080,1.9 MB,2026-11-07 18:59
+8,~/disk-keeper/sample_workspace/Documents/Reports/분기보고서_최종.pdf,1966080,1.9 MB,2026-09-08 18:59
+9,~/disk-keeper/sample_workspace/Documents/Reports/분기보고서_최종 - 복사본.pdf,1966080,1.9 MB,2026-10-08 18:59
+10,~/disk-keeper/sample_workspace/Pictures/IMG_0001.jpg,1310720,1.2 MB,2025-11-02 18:59
+11,~/disk-keeper/sample_workspace/Pictures/backup_old/IMG_0001.jpg,1310720,1.2 MB,2025-11-22 18:59
+12,~/disk-keeper/sample_workspace/Downloads/firmware_A.bin,1048576,1.0 MB,2026-10-28 18:59
+13,~/disk-keeper/sample_workspace/Downloads/firmware_B.bin,1048576,1.0 MB,2026-10-28 18:59
+14,~/disk-keeper/sample_workspace/Projects/adc_logger/build/link_map.tmp,819200,800.0 KB,2026-11-12 18:59
+15,~/disk-keeper/sample_workspace/Documents/Thesis/figures/bode_plot.png,655360,640.0 KB,2026-12-02 18:59
+16,~/disk-keeper/sample_workspace/Pictures/Thumbs.db,163840,160.0 KB,2026-08-29 18:59
+17,~/disk-keeper/sample_workspace/Projects/adc_logger/__pycache__/main.cpython-311.pyc,131072,128.0 KB,2026-11-22 18:59
+18,~/disk-keeper/sample_workspace/Projects/adc_logger/__pycache__/utils.cpython-311.pyc,98304,96.0 KB,2026-11-22 18:59
+19,~/disk-keeper/sample_workspace/Documents/Thesis/data/measurement_85C.csv,27890,27.2 KB,2026-11-27 18:59
+20,~/disk-keeper/sample_workspace/Documents/Thesis/data/measurement_25C.csv,27890,27.2 KB,2026-11-27 18:59
