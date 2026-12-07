@@ -72,6 +72,15 @@ def _excluded(name: str, patterns: Iterable[str]) -> bool:
     return any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
+def _outermost(paths: list[Path]) -> list[Path]:
+    """중복되거나 다른 루트 안에 포함된 루트를 뺀다. 예) [C:/a, C:/a/b] -> [C:/a]"""
+    out: list[Path] = []
+    for p in sorted(set(paths), key=lambda x: len(x.parts)):
+        if not any(p == q or q in p.parents for q in out):
+            out.append(p)
+    return out
+
+
 def scan(
     roots: Iterable[str | Path],
     exclude_dirs: Iterable[str] = DEFAULT_EXCLUDE_DIRS,
@@ -84,11 +93,11 @@ def scan(
     - exclude_paths(예: 백업 저장 폴더, 격리 폴더)는 통째로 건너뛴다.
     """
     start = time.perf_counter()
-    root_paths = [Path(r).expanduser().resolve() for r in roots]
+    root_paths = _outermost([Path(r).expanduser().resolve() for r in roots])
     excl_paths = {Path(p).expanduser().resolve() for p in exclude_paths}
     patterns = list(exclude_dirs)
     result = ScanResult(roots=root_paths)
-    seen: set[tuple[int, int]] = set()
+    seen: set[tuple] = set()
 
     for root in root_paths:
         if not root.is_dir():
@@ -115,9 +124,10 @@ def scan(
                             stack.append(p)
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            key = (st.st_dev, st.st_ino)
-                            # 여러 루트가 겹칠 때 같은 파일을 두 번 세지 않도록
-                            if st.st_ino and key in seen:
+                            # 같은 파일을 두 번 세지 않도록. Windows의 DirEntry.stat()은
+                            # st_ino를 항상 0으로 주므로 그때는 경로로 구분한다.
+                            key = (st.st_dev, st.st_ino) if st.st_ino else ("path", os.path.normcase(entry.path))
+                            if key in seen:
                                 continue
                             seen.add(key)
                             result.files.append(FileInfo(
